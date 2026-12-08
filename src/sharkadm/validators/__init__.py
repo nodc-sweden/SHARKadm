@@ -112,7 +112,9 @@ def get_validators() -> dict[str, Type[Validator]]:
 def get_validator_object(name: str, **kwargs) -> Validator:
     """Returns Validator object that matches the given validator name"""
     all_validators = get_validators()
-    val = all_validators[name]
+    val = all_validators.get(name)
+    if not val:
+        return
     return val(**kwargs)
 
 

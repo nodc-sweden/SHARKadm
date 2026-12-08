@@ -45,7 +45,7 @@ class ValidateScientificNameInDyntaxa(Validator):
                 level=adm_logger.ERROR,
             )
             return
-        dyntaxa_taxon = nodc_dyntaxa.get_dyntaxa_taxon_object()
+        dyntaxa_taxon = nodc_dyntaxa.get_dyntaxa_taxon_object(data_holder.config)
         mapper = dict((name, name) for name in dyntaxa_taxon.get_name_list())
 
         df = data_holder.data.with_columns(

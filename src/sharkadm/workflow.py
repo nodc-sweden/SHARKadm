@@ -8,6 +8,7 @@ from sharkadm import (
     data_filter,
     exporters,
     multi_transformers,
+    multi_validators,
     sharkadm_exceptions,
     transformers,
     utils,
@@ -53,7 +54,6 @@ class SHARKadmWorkflow:
         adm_logger_config: dict[str, str | list] | None = None,
         **kwargs,
     ) -> None:
-
         data_sources = data_sources or []
 
         self._nodc_conf: Config = nodc_conf
@@ -139,7 +139,10 @@ class SHARKadmWorkflow:
         return tran_obj
 
     def _get_validator_object(self, val) -> validators.Validator | None:
-        return validators.get_validator_object(**val)
+        val_obj = validators.get_validator_object(**val)
+        if not val_obj:
+            val_obj = multi_validators.get_multi_validator_object(**val)
+        return val_obj
 
     def _get_exporter_object(self, exp) -> exporters.PolarsExporter | None:
         return exporters.get_exporter_object(**exp)
