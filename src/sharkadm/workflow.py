@@ -375,9 +375,15 @@ def get_workflow(nodc_conf: Config, workflow_name: str) -> SHARKadmWorkflow:
 
 
 def get_dv_workflow_for_data_type(
-    nodc_conf: Config, data_type: str, default_if_missing: bool = True
+    nodc_conf: Config,
+    data_type: str,
+    data_format: str | None = None,
+    default_if_missing: bool = True,
 ) -> SHARKadmWorkflow:
-    name = f"workflow_dv_{data_type.lower()}"
+    if data_format:
+        name = f"workflow_dv_{data_type.lower()}_{data_format.lower()}"
+    else:
+        name = f"workflow_dv_{data_type.lower()}"
     workflows = get_workflows(nodc_conf)
     if workflows.get(name):
         return get_workflow(nodc_conf, name)
