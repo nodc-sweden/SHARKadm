@@ -324,8 +324,6 @@ class PolarsHtmlMap(PolarsFileExporter):
         super().__init__(export_directory, export_file_name, **kwargs)
 
         self._master = None
-        if self._show_master_stations_within_radius or self._show_accepted:
-            self._master = nodc_station.get_station_object()
 
     def _get_path(self, data_holder: PolarsDataHolder) -> pathlib.Path:
         if not self._export_file_name:
@@ -350,6 +348,9 @@ class PolarsHtmlMap(PolarsFileExporter):
                 level=adm_logger.WARNING,
             )
             return
+
+        if self._show_master_stations_within_radius or self._show_accepted:
+            self._master = nodc_station.get_station_object(data_holder.config)
 
         # lat_mid, lon_mid = self._get_mid_position_for_data(data_holder.data)
         m = folium.Map(

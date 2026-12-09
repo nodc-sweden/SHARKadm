@@ -8,6 +8,7 @@ from sharkadm import (
     data_filter,
     exporters,
     multi_transformers,
+    multi_validators,
     sharkadm_exceptions,
     transformers,
     utils,
@@ -53,7 +54,6 @@ class SHARKadmWorkflow:
         adm_logger_config: dict[str, str | list] | None = None,
         **kwargs,
     ) -> None:
-
         data_sources = data_sources or []
 
         self._nodc_conf: Config = nodc_conf
@@ -139,7 +139,10 @@ class SHARKadmWorkflow:
         return tran_obj
 
     def _get_validator_object(self, val) -> validators.Validator | None:
-        return validators.get_validator_object(**val)
+        val_obj = validators.get_validator_object(**val)
+        if not val_obj:
+            val_obj = multi_validators.get_multi_validator_object(**val)
+        return val_obj
 
     def _get_exporter_object(self, exp) -> exporters.PolarsExporter | None:
         return exporters.get_exporter_object(**exp)
@@ -372,9 +375,15 @@ def get_workflow(nodc_conf: Config, workflow_name: str) -> SHARKadmWorkflow:
 
 
 def get_dv_workflow_for_data_type(
-    nodc_conf: Config, data_type: str, default_if_missing: bool = True
+    nodc_conf: Config,
+    data_type: str,
+    data_format: str | None = None,
+    default_if_missing: bool = True,
 ) -> SHARKadmWorkflow:
-    name = f"workflow_dv_{data_type.lower()}"
+    if data_format:
+        name = f"workflow_dv_{data_type.lower()}_{data_format.lower()}"
+    else:
+        name = f"workflow_dv_{data_type.lower()}"
     workflows = get_workflows(nodc_conf)
     if workflows.get(name):
         return get_workflow(nodc_conf, name)

@@ -23,6 +23,7 @@ except ModuleNotFoundError as e:
 class ValidateListValues(Validator):
     valid_data_holders = ("_DPSTemplateDataHolder",)
     col_to_check = ""
+    allow_missing = False
 
     @classmethod
     def get_validator_description(cls) -> str:
@@ -43,6 +44,15 @@ class ValidateListValues(Validator):
         df = pl.read_excel(data_holder._template_path, sheet_name="Värdelistor")
 
         return df[template_list].drop_nulls().cast(pl.String).to_list()
+
+    def _format_error_message(self, invalid_values):
+        invalid_values_formatted = "\n- ".join(invalid_values)
+        return (
+            f"Invalid values found in column '{self.col_to_check}'. "
+            f"The following values are not included in the corresponding "
+            f"validation list contains the following values:\n"
+            f"- {invalid_values_formatted}"
+        )
 
     def _validate(self, data_holder: _DPSTemplateDataHolder) -> OperatorInfo:
         valid_values = self._get_valid_values(data_holder)
@@ -75,16 +85,10 @@ class ValidateListValues(Validator):
         ).item()
 
         if invalid_values:
-            invalid_values_formatted = "\n- ".join(invalid_values)
-            msg = (
-                f"Invalid values found in column '{self.col_to_check}'. "
-                f"The following values are not included in the corresponding "
-                f"validation list contains the following values:\n"
-                f"- {invalid_values_formatted}"
-            )
+            msg = self._format_error_message(invalid_values)
             self._log_fail(msg)
             data_holder.update_checked_validation_lists(self.col_to_check, False)
-        elif has_null_values or has_empty_values:
+        elif (has_null_values or has_empty_values) and not self.allow_missing:
             msg = (
                 f"Missing values in column '{self.col_to_check}'. "
                 "Values should come from a validation list"
@@ -136,6 +140,7 @@ class ValidatePreservationMethodCode(ValidateListValues):
 
 class ValidateQualityFlag(ValidateListValues):
     col_to_check = "quality_flag"
+    allow_missing = True
 
 
 class ValidateAnalysisMethodCode(ValidateListValues):
@@ -155,6 +160,15 @@ class ValidatePlatformCode(ValidateListValues):
             reader = csv.DictReader(f)
             ship_codes = [row["Code"] for row in reader]
         return ship_codes
+
+    def _format_error_message(self, invalid_values):
+        invalid_values_formatted = "\n- ".join(invalid_values)
+        return (
+            f"Invalid platform codes found in column '{self.col_to_check}'. "
+            f"The following values are not included in the available list of "
+            f"platform codes:\n"
+            f"- {invalid_values_formatted}"
+        )
 
 
 class ValidateSamplingLaboratoryCode(ValidateListValues):
