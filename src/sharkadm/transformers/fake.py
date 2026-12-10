@@ -1,5 +1,7 @@
 import polars as pl
 
+from sharkadm import adm_logger
+
 from ..data import PolarsDataHolder
 from .base import PolarsTransformer
 
@@ -39,3 +41,57 @@ class FakeAddCTDtagToColumns(PolarsTransformer):
             else:
                 new_column.append(col)
         data_holder.data.columns = new_column
+
+
+class FakeSetEmptyPositions(PolarsTransformer):
+    valid_data_types = ("greyseal",)
+    lat_col_to_set = "reported_latitude"
+    lon_col_to_set = "reported_longitude"
+    default_lat = "0.00000"
+    default_lon = "0.00000"
+
+    def __init__(
+        self, lat_to_set: str | None = None, lon_to_set: str | None = None, **kwargs
+    ):
+        super().__init__(**kwargs)
+        self._lat_to_set: str | None = lat_to_set
+        self._lon_to_set: str | None = lon_to_set
+
+    @staticmethod
+    def get_transformer_description() -> str:
+        return (
+            f"Sets missing (empty) {FakeSetEmptyPositions.lat_col_to_set} and "
+            f"{FakeSetEmptyPositions.lon_col_to_set} to given value. "
+            f"default is ({FakeSetEmptyPositions.default_lat}, "
+            f"{FakeSetEmptyPositions.default_lon})"
+        )
+
+    def _transform(self, data_holder: PolarsDataHolder) -> None:
+        nr_missing_lat = len(data_holder.data.filter(pl.col(self.lat_col_to_set) == ""))
+        if nr_missing_lat:
+            data_holder.data = data_holder.data.with_columns(
+                pl.when(pl.col(self.lat_col_to_set) == "")
+                .then(pl.lit(self._lat_to_set or self.default_lat))
+                .otherwise(pl.col(self.lat_col_to_set))
+                .alias(self.lat_col_to_set)
+            )
+            self._log(
+                f"Setting missing {self.lat_col_to_set} to "
+                f"{self._lat_to_set or self.default_lat} ({nr_missing_lat} "
+                f"places)",
+                level=adm_logger.INFO,
+            )
+        nr_missing_lon = len(data_holder.data.filter(pl.col(self.lon_col_to_set) == ""))
+        if nr_missing_lon:
+            data_holder.data = data_holder.data.with_columns(
+                pl.when(pl.col(self.lon_col_to_set) == "")
+                .then(pl.lit(self._lon_to_set or self.default_lon))
+                .otherwise(pl.col(self.lon_col_to_set))
+                .alias(self.lon_col_to_set)
+            )
+            self._log(
+                f"Setting missing {self.lon_col_to_set} to "
+                f"{self._lon_to_set or self.default_lon} ({nr_missing_lat} "
+                f"places)",
+                level=adm_logger.INFO,
+            )

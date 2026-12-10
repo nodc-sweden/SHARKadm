@@ -74,7 +74,13 @@ class AddOccurrenceId(PolarsTransformer):
 
     @staticmethod
     def get_transformer_description() -> str:
-        return "Adds Occurrence Id to data"
+        return (
+            "Assigns Occurrence IDs to records by matching them against existing "
+            "occurrence databases. Reuses existing IDs for matching occurrences "
+            "and generates new IDs for previously unidentified occurrences. "
+            "Depending on the configuration, valid matches can also be assigned "
+            "IDs, and new occurrences can be forced."
+        )
 
     def _transform(self, data_holder: PolarsDataHolder) -> None:
         if not nodc_occurrence_id:

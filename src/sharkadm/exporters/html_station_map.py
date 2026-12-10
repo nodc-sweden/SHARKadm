@@ -144,12 +144,24 @@ class PolarsHtmlScatterMap(PolarsFileExporter):
         self.m.fit_bounds(
             (
                 (
-                    data_holder.data["sample_latitude_dd"].cast(float).min(),
-                    data_holder.data["sample_longitude_dd"].cast(float).min(),
+                    data_holder.data["sample_latitude_dd"]
+                    .replace("", None)
+                    .cast(float)
+                    .min(),
+                    data_holder.data["sample_longitude_dd"]
+                    .replace("", None)
+                    .cast(float)
+                    .min(),
                 ),
                 (
-                    data_holder.data["sample_latitude_dd"].cast(float).max(),
-                    data_holder.data["sample_longitude_dd"].cast(float).max(),
+                    data_holder.data["sample_latitude_dd"]
+                    .replace("", None)
+                    .cast(float)
+                    .max(),
+                    data_holder.data["sample_longitude_dd"]
+                    .replace("", None)
+                    .cast(float)
+                    .max(),
                 ),
             )
         )
@@ -218,8 +230,8 @@ class PolarsHtmlScatterMap(PolarsFileExporter):
         lat_col = "sample_latitude_dd"
         lon_col = "sample_longitude_dd"
         df = data_holder.data.unique([lat_col, lon_col])
-        lats = list(df[lat_col].cast(float))
-        lons = list(df[lon_col].cast(float))
+        lats = list(df[lat_col].replace("", None).cast(float))
+        lons = list(df[lon_col].replace("", None).cast(float))
         vals = [int(val) for val in df[self._column_name]]
 
         # self._colormap.scale(min(vals), max(vals))
@@ -341,13 +353,14 @@ class PolarsHtmlMap(PolarsFileExporter):
     def get_exporter_description() -> str:
         return "Creates a html map with markers. Option to add shape-files"
 
-    def _export(self, data_holder: PolarsDataHolder) -> None:
+    def _export(self, data_holder: PolarsDataHolder) -> OperatorInfo | None:
         if not folium:
+            msg = f"Could not export {self.__class__.__name__}. folium package not found!"
             self._log(
-                f"Could not export {self.__class__.__name__}. folium package not found!",
+                msg,
                 level=adm_logger.WARNING,
             )
-            return
+            return OperatorInfo(operator=self, success=False, msg=msg)
 
         if self._show_master_stations_within_radius or self._show_accepted:
             self._master = nodc_station.get_station_object(data_holder.config)
@@ -363,12 +376,24 @@ class PolarsHtmlMap(PolarsFileExporter):
         m.fit_bounds(
             (
                 (
-                    data_holder.data["sample_latitude_dd"].cast(float).min(),
-                    data_holder.data["sample_longitude_dd"].cast(float).min(),
+                    data_holder.data["sample_latitude_dd"]
+                    .replace("", None)
+                    .cast(float)
+                    .min(),
+                    data_holder.data["sample_longitude_dd"]
+                    .replace("", None)
+                    .cast(float)
+                    .min(),
                 ),
                 (
-                    data_holder.data["sample_latitude_dd"].cast(float).max(),
-                    data_holder.data["sample_longitude_dd"].cast(float).max(),
+                    data_holder.data["sample_latitude_dd"]
+                    .replace("", None)
+                    .cast(float)
+                    .max(),
+                    data_holder.data["sample_longitude_dd"]
+                    .replace("", None)
+                    .cast(float)
+                    .max(),
                 ),
             )
         )
@@ -401,14 +426,14 @@ class PolarsHtmlMap(PolarsFileExporter):
     def _get_mid_position_for_data(data: pl.DataFrame) -> (float, float):
         lat_mid = np.mean(
             [
-                data["sample_latitude_dd"].cast(float).max(),
-                data["sample_latitude_dd"].cast(float).min(),
+                data["sample_latitude_dd"].replace("", None).cast(float).max(),
+                data["sample_latitude_dd"].replace("", None).cast(float).min(),
             ]
         )
         lon_mid = np.mean(
             [
-                data["sample_longitude_dd"].cast(float).max(),
-                data["sample_longitude_dd"].cast(float).min(),
+                data["sample_longitude_dd"].replace("", None).cast(float).max(),
+                data["sample_longitude_dd"].replace("", None).cast(float).min(),
             ]
         )
         return lat_mid, lon_mid
@@ -513,6 +538,9 @@ class PolarsHtmlMap(PolarsFileExporter):
                 title=info.get("reported_station_name", info.get("station_name", "")),
                 data=popup_data,
             )
+
+            if not info["sample_latitude_dd"]:
+                continue
 
             data = dict(
                 lat_dd=float(info["sample_latitude_dd"]),

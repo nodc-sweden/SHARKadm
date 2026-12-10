@@ -392,3 +392,18 @@ class PolarsRenameAddCopyVariablePrefix(PolarsTransformer):
                 continue
             mapper[col] = map_to
         data_holder.data = data_holder.data.rename(mapper, strict=False)
+
+
+class PolarsCopyColumn(PolarsTransformer):
+    def __init__(self, columns: dict[str, str], **kwargs):
+        self._columns = columns
+        super().__init__(**kwargs)
+
+    @staticmethod
+    def get_transformer_description() -> str:
+        return "Creates a copy of the column"
+
+    def _transform(self, data_holder: PolarsDataHolder) -> None:
+        data_holder.data = data_holder.data.with_columns(
+            [pl.col(fr).alias(to) for fr, to in self._columns.items()]
+        )
