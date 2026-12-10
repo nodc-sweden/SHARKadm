@@ -11,6 +11,7 @@ DTYPE_MAPPER = {
     "PHYCHE".lower(): "physicalchemical",
     "marinebiotoxins": "marine_biotoxins",
     "Harbour seal": "harbourseal",
+    "Grey seal": "greyseal",
 }
 
 
@@ -88,10 +89,10 @@ class DataTypePhysicalChemical(DataType):
         return "Physical and Chemical"
 
 
-class DataTypeGraySeal(DataType):
+class DataTypeGreySeal(DataType):
     @property
     def data_type(self) -> str:
-        return "GraySeal"
+        return "GreySeal"
 
     @property
     def data_type_internal(self) -> str:
@@ -99,7 +100,7 @@ class DataTypeGraySeal(DataType):
 
     @property
     def data_type_in_data(self) -> str:
-        return "Gray seal"
+        return "Grey seal"
 
 
 class DataTypeRingedSeal(DataType):
@@ -178,7 +179,7 @@ CLASS_MAPPER = {
     "physicalchemical": DataTypePhysicalChemical,
     "marine_biotoxins": DataTypeMarineBiotoxins,
     "harbourseal": DataTypeHarbourSeal,
-    "grayseal": DataTypeGraySeal,
+    "greyseal": DataTypeGreySeal,
     "ringedseal": DataTypeRingedSeal,
 }
 
