@@ -112,7 +112,7 @@ class PolarsAddStationInfo(PolarsTransformer):
         self._stations = nodc_station.get_station_object(
             data_holder.config,
             case_sensitive=self._kwargs.get("case_sensitive", False),
-            remove_spaces=self._kwargs.get("remove_spaces", True),
+            ignore_spaces=self._kwargs.get("ignore_spaces", True),
         )
         self._create_columns_if_missing(data_holder)
 
