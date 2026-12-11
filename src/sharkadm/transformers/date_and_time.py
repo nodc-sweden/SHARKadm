@@ -582,5 +582,5 @@ class PolarsAddVisitYear(PolarsTransformer):
             return
 
         data_holder.data = data_holder.data.with_columns(
-            pl.col("datetime").dt.year().cast(str).str.zfill(2).alias(self.col_to_set)
+            pl.col("datetime").dt.year().cast(str).alias(self.col_to_set)
         )
