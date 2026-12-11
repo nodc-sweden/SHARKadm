@@ -128,6 +128,7 @@ class ValidateSamplerTypeCode(ValidateListValues):
 
 class ValidateSpeciesFlagCode(ValidateListValues):
     col_to_check = "species_flag_code"
+    allow_missing = True
 
 
 class ValidateTrophicTypeCode(ValidateListValues):
