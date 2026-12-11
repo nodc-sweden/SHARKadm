@@ -554,3 +554,33 @@ class PolarsAddCurrentDate(PolarsTransformer):
         data_holder.data = data_holder.data.with_columns(
             pl.lit(datetime.datetime.now().strftime("%Y-%m-%d")).alias(self.col_to_set)
         )
+
+
+class PolarsAddVisitYear(PolarsTransformer):
+    col_to_set: str = "visit_year"
+
+    @staticmethod
+    def get_transformer_description() -> str:
+        return (
+            "Add column visit_year, year is fetched from column datetime. "
+            "Transform is not applied if visit_year already exists."
+        )
+
+    def _transform(self, data_holder: PolarsDataHolder) -> None:
+        if "visit_year" in data_holder.data.columns:
+            self._log(
+                f"Column already present. Will do nothing: {self.col_to_set}",
+                level=adm_logger.DEBUG,
+            )
+            return
+
+        if "datetime" not in data_holder.data.columns:
+            self._log(
+                "Missing column: datetime: visit_year will not be set.",
+                level=adm_logger.WARNING,
+            )
+            return
+
+        data_holder.data = data_holder.data.with_columns(
+            pl.col("datetime").dt.year().cast(str).alias(self.col_to_set)
+        )

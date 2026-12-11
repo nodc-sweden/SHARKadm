@@ -101,6 +101,7 @@ from sharkadm.transformers.date_and_time import (
     PolarsFixDateFormat,
     PolarsFixTimeFormat,
     PolarsAddCurrentDate,
+    PolarsAddVisitYear,
 )
 from sharkadm.transformers.decimals import (
     PolarsStripAndSetNrDecimals,
