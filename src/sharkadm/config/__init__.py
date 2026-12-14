@@ -8,6 +8,7 @@ from sharkadm.config.column_views import ColumnViews
 from sharkadm.config.custom_id import CustomIdsHandler
 from sharkadm.config.data_type_mapper import DataTypeMapper
 from sharkadm.config.delivery_note_mapper import DeliveryNoteMapper
+from sharkadm.config.export_mapper import ExportMapper
 from sharkadm.config.import_matrix import ImportMatrixConfig, ImportMatrixMapper
 from sharkadm.config.translate_headers import TranslateHeaders
 from sharkadm.config.trophic_type_smhi import TrophicTypeSMHI
@@ -32,6 +33,12 @@ def get_translate_headers_config(
 ) -> TranslateHeaders:
     path = nodc_conf.get_path("translate_headers")
     return TranslateHeaders(path)
+
+
+def get_export_mapper(
+    nodc_conf: Config,
+) -> ExportMapper:
+    return ExportMapper(nodc_conf)
 
 
 def get_trophic_type_smhi_object(

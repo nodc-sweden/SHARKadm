@@ -95,6 +95,7 @@ from sharkadm.transformers.date_and_time import (
     PolarsAddReportedTimes,
     PolarsAddReportedDates,
     PolarsAddSampleDate,
+    PolarsAddVisitDate,
     PolarsAddSampleTime,
     PolarsAddVisitDateFromObservationDate,
     PolarsCreateFakeFullDates,

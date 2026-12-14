@@ -7,8 +7,7 @@ import polars as pl
 
 from sharkadm import utils
 from sharkadm.config import (
-    get_import_matrix_header_mapper_from_data_holder,
-    get_translate_headers_config,
+    get_export_mapper,
 )
 from sharkadm.data import PolarsDataHolder
 from sharkadm.sharkadm_logger import adm_logger
@@ -119,22 +118,13 @@ class PolarsExporter(ABC, Operator):
     def _get_mapped_header_dataframe(
         self, data_holder: PolarsDataHolder, data: pl.DataFrame | None = None
     ) -> (pl.DataFrame) | None:
-
         if data is None:
             data = data_holder.data
         header_as: str = self._kwargs.get("header_as", "")
         if not header_as:
             return data
-        mapper = dict()
-        trans = get_translate_headers_config(data_holder.config)
-        if header_as in trans.columns:
-            mapper = trans.get_mapper(header_as)
-        if not mapper:
-            mapper = get_import_matrix_header_mapper_from_data_holder(
-                data_holder, to_column=header_as
-            )
-            if mapper:
-                mapper = mapper.reverse_mapper
+        mapper_obj = get_export_mapper(data_holder.config)
+        mapper = mapper_obj.get_mapper(header_as)
         if not mapper:
             self._log(f"Could not find mapper using header_as = {header_as}")
             return None

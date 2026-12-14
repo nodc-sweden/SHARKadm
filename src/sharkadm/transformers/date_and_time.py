@@ -75,6 +75,38 @@ class PolarsAddSampleDate(PolarsTransformer):
             )
 
 
+class PolarsAddVisitDate(PolarsTransformer):
+    source_col = "sample_date"
+    col_to_set = "visit_date"
+
+    @staticmethod
+    def get_transformer_description() -> str:
+        return (
+            f"Adding {PolarsAddSampleDate.col_to_set} "
+            f"from {PolarsAddSampleDate.source_col} if missing"
+        )
+
+    def _transform(self, data_holder: PolarsDataHolder) -> None:
+        if self.col_to_set in data_holder.data:
+            data_holder.data = data_holder.data.with_columns(
+                pl.col(self.col_to_set).alias(f"reported_{self.col_to_set}")
+            )
+            if self.source_col in data_holder.data:
+                has_no_sample_date = (
+                    data_holder.data[self.col_to_set].str.strip_chars() == ""
+                )
+                data_holder.data = data_holder.data.with_columns(
+                    pl.when(has_no_sample_date)
+                    .then(pl.col(self.source_col))
+                    .otherwise(pl.col(self.col_to_set))
+                    .alias(self.col_to_set)
+                )
+        else:
+            data_holder.data = data_holder.data.with_columns(
+                pl.col(self.source_col).alias(self.col_to_set)
+            )
+
+
 class PolarsAddDatetime(PolarsTransformer):
     date_source_column: str = "sample_date"
     time_source_column: str = "sample_time"
