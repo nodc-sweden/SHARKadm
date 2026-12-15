@@ -23,6 +23,7 @@ class PolarsWideToLong(PolarsTransformer):
         column_name_qf: str = "quality_flag",
         column_name_unit: str = "unit",
         keep_empty_rows: bool = False,
+        remove_parameter_columns: bool = False,
         **kwargs,
     ):
         # ignore_containing can be regex
@@ -37,6 +38,7 @@ class PolarsWideToLong(PolarsTransformer):
         self._column_name_qf = column_name_qf
         self._column_name_unit = column_name_unit
         self._keep_empty_rows = keep_empty_rows
+        self._remove_parameter_columns = remove_parameter_columns
 
         self._metadata_columns = []
         self._data_columns = []
@@ -93,6 +95,10 @@ class PolarsWideToLong(PolarsTransformer):
             print("else")
         self._add_reported_columns(data_holder)
         data_holder.data_structure = "row"
+
+        if self._remove_parameter_columns:
+            self._cleanup(data_holder)
+
         return OperatorInfo(operator=self)
 
     def _save_metadata_columns(self, df: pl.DataFrame) -> None:
