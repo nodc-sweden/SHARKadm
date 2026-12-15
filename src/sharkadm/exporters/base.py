@@ -123,8 +123,7 @@ class PolarsExporter(ABC, Operator):
         header_as: str = self._kwargs.get("header_as", "")
         if not header_as:
             return data
-        mapper_obj = get_export_mapper(data_holder.config)
-        mapper = mapper_obj.get_mapper(header_as)
+        mapper = get_export_mapper(data_holder.config, header_as)
         if not mapper:
             self._log(f"Could not find mapper for {header_as}", level=adm_logger.WARNING)
             return None

@@ -36,9 +36,10 @@ def get_translate_headers_config(
 
 
 def get_export_mapper(
-    nodc_conf: Config,
-) -> ExportMapper:
-    return ExportMapper(nodc_conf)
+    nodc_conf: Config, map_to: str, map_from: str = "internal"
+) -> dict[str, str]:
+    mapper_obj = ExportMapper(nodc_conf)
+    return mapper_obj.get_mapper(map_to, map_from=map_from)
 
 
 def get_trophic_type_smhi_object(

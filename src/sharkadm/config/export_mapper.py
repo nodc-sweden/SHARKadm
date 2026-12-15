@@ -33,7 +33,16 @@ class ExportMapper:
             mapper = self._translate_headers.get_mapper(to)
         mapper.update(dict(zip(self._config[map_from], self._config[to])))
         mapper.update(self._get_no_unit_mapper(mapper))
+        mapper.update(self._get_no_copy_variable_or_unit_mapper(mapper))
         return mapper
+
+    @staticmethod
+    def _get_no_copy_variable_or_unit_mapper(mapper: dict[str, str]) -> dict[str, str]:
+        return_mapper = {}
+        for key, value in mapper.items():
+            if key.startswith("COPY_VARIABLE."):
+                return_mapper[key.split(".")[1].strip()] = value
+        return return_mapper
 
     @staticmethod
     def _get_no_unit_mapper(mapper: dict[str, str]) -> dict[str, str]:
