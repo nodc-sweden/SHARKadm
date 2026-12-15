@@ -126,7 +126,7 @@ class PolarsExporter(ABC, Operator):
         mapper_obj = get_export_mapper(data_holder.config)
         mapper = mapper_obj.get_mapper(header_as)
         if not mapper:
-            self._log(f"Could not find mapper using header_as = {header_as}")
+            self._log(f"Could not find mapper for {header_as}", level=adm_logger.WARNING)
             return None
         return data.rename(mapper, strict=False)
 
