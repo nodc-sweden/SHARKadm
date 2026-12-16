@@ -161,7 +161,7 @@ from sharkadm.transformers.manual import (
 )
 from sharkadm.transformers.map_header import ArchiveMapper, ExternalMapper
 from sharkadm.transformers.map_parameter_column import (
-    PolarsMapperParameterColumn,
+    PolarsMaprParameterColumn,
 )
 from sharkadm.transformers.metadata import PolarsAddFromMetadata
 from sharkadm.transformers.occurrence_id import AddOccurrenceId
