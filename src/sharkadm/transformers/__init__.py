@@ -95,6 +95,7 @@ from sharkadm.transformers.date_and_time import (
     PolarsAddReportedTimes,
     PolarsAddReportedDates,
     PolarsAddSampleDate,
+    PolarsAddVisitDate,
     PolarsAddSampleTime,
     PolarsAddVisitDateFromObservationDate,
     PolarsCreateFakeFullDates,
@@ -153,7 +154,7 @@ from sharkadm.transformers.location import (
     PolarsAddLocationOnLand,
     PolarsAddLocations,
 )
-from sharkadm.transformers.long_to_wide import LongToWide, PolarsLongToWide
+from sharkadm.transformers.long_to_wide import PolarsLongToWide
 from sharkadm.transformers.manual import (
     PolarsManualEpibenthos,
     PolarsManualHarbourPorpoise,
@@ -161,7 +162,7 @@ from sharkadm.transformers.manual import (
 )
 from sharkadm.transformers.map_header import ArchiveMapper, ExternalMapper
 from sharkadm.transformers.map_parameter_column import (
-    PolarsMapperParameterColumn,
+    PolarsMaprParameterColumn,
 )
 from sharkadm.transformers.metadata import PolarsAddFromMetadata
 from sharkadm.transformers.occurrence_id import AddOccurrenceId
