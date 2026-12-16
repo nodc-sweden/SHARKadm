@@ -8,14 +8,14 @@ class ExportMapper:
     def __init__(self, nodc_conf: Config):
         self._nodc_conf = nodc_conf
         self._translate_headers = config.get_translate_headers_config(nodc_conf)
-        self._load_config()
+        self._load_data()
 
-    def _load_config(self) -> None:
+    def _load_data(self) -> None:
         path = self._nodc_conf.get_path("export_mapper")
         if not path or not path.exists():
-            self._config = pl.DataFrame()
+            self._data = pl.DataFrame()
             return
-        self._config = pl.read_csv(
+        self._data = pl.read_csv(
             path,
             encoding="cp1252",
             separator="\t",
@@ -25,13 +25,13 @@ class ExportMapper:
 
     @property
     def columns(self) -> list[str]:
-        return self._config.columns
+        return self._data.columns
 
     def get_mapper(self, to: str, map_from: str = "internal") -> dict[str, str]:
         mapper = {}
         if to in self._translate_headers.columns:
             mapper = self._translate_headers.get_mapper(to)
-        mapper.update(dict(zip(self._config[map_from], self._config[to])))
+        mapper.update(dict(zip(self._data[map_from], self._data[to])))
         mapper.update(self._get_no_unit_mapper(mapper))
         mapper.update(self._get_no_copy_variable_or_unit_mapper(mapper))
         return mapper
