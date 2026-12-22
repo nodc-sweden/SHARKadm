@@ -159,6 +159,20 @@ class DataTypeChlorophyll(DataType):
         return "Chlorophyll"
 
 
+class DataTypePlanktonImaging(DataType):
+    @property
+    def data_type(self) -> str:
+        return "PlanktonImaging"
+
+    @property
+    def data_type_internal(self) -> str:
+        return self._data_type_internal
+
+    @property
+    def data_type_in_data(self) -> str:
+        return "Plankton Imaging"
+
+
 class DataTypeHandler:
     def __init__(self, nodc_conf: Config):
         self._nodc_conf: Config = nodc_conf
@@ -181,6 +195,7 @@ CLASS_MAPPER = {
     "harbourseal": DataTypeHarbourSeal,
     "greyseal": DataTypeGreySeal,
     "ringedseal": DataTypeRingedSeal,
+    "plankton_imaging": DataTypePlanktonImaging,
 }
 
 

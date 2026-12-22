@@ -61,7 +61,7 @@ def decmin_to_decdeg(
     minutes = abs_pos - degrees * 100
 
     if minutes >= 60:
-        raise ValueError("Minutes must be less than 60")
+        raise ValueError(f"Minutes must be less than 60, {minutes=}")
 
     output = sign * (degrees + minutes / 60.0)
 

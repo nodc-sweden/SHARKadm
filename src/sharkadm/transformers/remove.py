@@ -323,3 +323,28 @@ class PolarsRemoveValueInColumns(PolarsTransformer):
                     columns.append(col)
                     break
         return columns
+
+
+class PolarsRemoveRowsWithValue(PolarsTransformer):
+    def __init__(
+        self,
+        column_values: dict[str, str],
+        **kwargs,
+    ) -> None:
+        super().__init__(**kwargs)
+        self._column_values = column_values
+
+    @staticmethod
+    def get_transformer_description() -> str:
+        return "Remove rows mathcing col, value in column_values"
+
+    def _transform(self, data_holder: PolarsDataHolder) -> None:
+        for col, value in self._column_values.items():
+            filtered = data_holder.data.filter(pl.col(col) == value)
+            if not len(filtered):
+                continue
+            data_holder.data = data_holder.data.filter(pl.col(col) != value)
+            self._log(
+                f"Removing {len(filtered)} lines where {col} = {value}",
+                level=adm_logger.INFO,
+            )

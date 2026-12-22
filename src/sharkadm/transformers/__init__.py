@@ -211,6 +211,7 @@ from sharkadm.transformers.remove import (
     PolarsRemoveBottomDepthInfoProfiles,
     PolarsRemoveValueInRowsForParameters,
     PolarsReplaceColumnWithMask,
+    PolarsRemoveRowsWithValue,
 )
 from sharkadm.transformers.replace import (
     PolarsReplaceNanWithNone,

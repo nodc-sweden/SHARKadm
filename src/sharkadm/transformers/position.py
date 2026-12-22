@@ -2,6 +2,7 @@ from enum import StrEnum, auto
 
 import polars as pl
 
+from sharkadm import event
 from sharkadm.sharkadm_logger import adm_logger
 from sharkadm.utils import decimals, geography
 
@@ -162,9 +163,21 @@ class _PolarsPosition(PolarsTransformer):
             return
         self._add_empty_col(data_holder, self.lat_col_to_set)
         self._add_empty_col(data_holder, self.lon_col_to_set)
+        nr_positions = len(
+            list(data_holder.data.group_by([self.lat_source_col, self.lon_source_col]))
+        )
+        count = 0
         for (source_lat, source_lon), df in data_holder.data.group_by(
             [self.lat_source_col, self.lon_source_col]
         ):
+            count += 1
+            event.post_event(
+                event.Events.LOG_PROGRESS,
+                dict(
+                    current=count,
+                    total=nr_positions,
+                ),
+            )
             lat = source_lat.replace(" ", "")
             lon = source_lon.replace(" ", "")
 
