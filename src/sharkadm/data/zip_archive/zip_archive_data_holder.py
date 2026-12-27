@@ -1,6 +1,8 @@
 import os
 import pathlib
 import shutil
+import tempfile
+import weakref
 from typing import Callable
 
 import pandas as pd
@@ -95,6 +97,7 @@ class PolarsZipArchiveDataHolder(PolarsDataHolder):
 
     @property
     def unzipped_archive_directory(self) -> pathlib.Path:
+        """Private to this holder's lifetime unless load_from_temp_folder is set."""
         return self._unzipped_archive_directory
 
     @property
@@ -170,19 +173,24 @@ class PolarsZipArchiveDataHolder(PolarsDataHolder):
         return str(max(self.data["sample_reported_latitude"].cast(float)))
 
     def _unzip_archive(self):
-        temp_dir = utils.get_temp_directory("zip")
-        temp_unzipped_archive = temp_dir / self._zip_archive_path.stem
-        if self._load_from_temp_folder and temp_unzipped_archive.exists():
-            self._unzipped_archive_directory = temp_unzipped_archive
-            adm_logger.log_workflow(
-                f"Zip archive loaded "
-                f"directly from unpacked archive in temp folder"
-                f"...{temp_unzipped_archive}",
-                level=adm_logger.WARNING,
-            )
-            return
+        if self._load_from_temp_folder:
+            temp_dir = utils.get_temp_directory("zip")
+            cached = temp_dir / self._zip_archive_path.stem
+            if cached.exists():
+                self._unzipped_archive_directory = cached
+                adm_logger.log_workflow(
+                    f"Zip archive loaded directly from unpacked archive in temp folder"
+                    f"...{cached}",
+                    level=adm_logger.WARNING,
+                )
+                return
+        else:
+            # The holder still needs the extracted files after this method returns.
+            workspace = tempfile.TemporaryDirectory(prefix="sharkadm-")
+            weakref.finalize(self, workspace.cleanup)
+            temp_dir = pathlib.Path(workspace.name)
         self._unzipped_archive_directory = utils.unzip_file(
-            self._zip_archive_path, utils.get_temp_directory("zip"), delete_old=True
+            self._zip_archive_path, temp_dir
         )
 
     def _load_delivery_note(self) -> None:
