@@ -4,6 +4,7 @@ from sharkadm.validators.base import DataHolderProtocol, Validator
 
 
 class ValidateWaterDepth(Validator):
+    _validation_columns = ("water_depth_m",)
     _display_name = "Water depth"
     lower_limit = 0
     upper_limit = 500
@@ -22,11 +23,7 @@ class ValidateWaterDepth(Validator):
                 "Could not validate water depth because water depth column missing.",
             )
             return
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         unique_rows = (
@@ -82,6 +79,7 @@ class ValidateWaterDepth(Validator):
 
 
 class ValidateSampleDepth(Validator):
+    _validation_columns = ("sample_depth_m", "water_depth_m")
     _display_name = "Sample depth"
 
     @staticmethod
@@ -96,20 +94,18 @@ class ValidateSampleDepth(Validator):
         if "water_depth_m" not in data_holder.data.columns:
             self._log_fail(
                 "Could not validate sample depth because water depth column missing.",
+                column="water_depth_m",
             )
             return
 
         if "sample_depth_m" not in data_holder.data.columns:
             self._log_fail(
                 "Could not validate sample depth because sample depth column missing.",
+                column="sample_depth_m",
             )
             return
 
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         unique_rows = data_holder.data.select(
@@ -171,6 +167,7 @@ class ValidateSampleDepth(Validator):
 
 
 class ValidateSecchiDepth(Validator):
+    _validation_columns = ("value", "water_depth_m")
     _display_name = "Secchi depth"
 
     @staticmethod
@@ -185,22 +182,18 @@ class ValidateSecchiDepth(Validator):
         if "water_depth_m" not in data_holder.data.columns:
             self._log_fail(
                 "Could not validate secchi depth because water depth column missing.",
+                column="water_depth_m",
             )
             return
 
-        if (
-            "parameter" not in data_holder.data.columns
-            or "value" not in data_holder.data.columns
-        ):
+        missing = [c for c in ("parameter", "value") if c not in data_holder.data.columns]
+        if missing:
             self._log_fail(
                 "Could not validate secchi depth because secchi depth is missing.",
+                columns=missing,
             )
             return
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         unique_rows = (
@@ -228,6 +221,7 @@ class ValidateSecchiDepth(Validator):
         if unique_rows.height == 0:
             self._log_fail(
                 "Could not validate secchi depth because secchi depth is missing.",
+                column="parameter",
             )
             return
         unique_rows = unique_rows.with_columns(

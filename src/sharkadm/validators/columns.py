@@ -19,7 +19,7 @@ class ValidateColumnViewColumnsNotInDataset(Validator):
         for col in self._column_views.get_columns_for_view(data_holder.data_type):
             if col in data_holder.data.columns:
                 continue
-            self._log_fail(f"Column view column not in data: {col}")
+            self._log_fail(f"Column view column not in data: {col}", column=col)
 
 
 class ValidateUnmappedColumnsHasData(Validator):
@@ -33,7 +33,7 @@ class ValidateUnmappedColumnsHasData(Validator):
                 continue
             if not len(data_holder.data.filter(pl.col(col) != "")):
                 continue
-            self._log_fail(f"Unmapped column {col} has values")
+            self._log_fail(f"Unmapped column {col} has values", column=col)
 
 
 class ValidateListUnmappedColumns(Validator):
@@ -43,5 +43,7 @@ class ValidateListUnmappedColumns(Validator):
 
     def _validate(self, data_holder: PolarsDataHolder) -> None:
         self._log_fail(
-            f"Unmapped columns: {data_holder.unmapped_columns}", level=adm_logger.WARNING
+            f"Unmapped columns: {data_holder.unmapped_columns}",
+            level=adm_logger.WARNING,
+            columns=list(data_holder.unmapped_columns),
         )

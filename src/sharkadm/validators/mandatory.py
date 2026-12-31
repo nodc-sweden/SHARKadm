@@ -35,13 +35,14 @@ class ValidateMandatoryColumns(Validator):
         )
         for col in mandatory_columns:
             if col not in data_holder.data.columns:
-                self._log_fail(f"Mandatory column {col} not in data")
+                self._log_fail(f"Mandatory column {col} not in data", column=col)
                 continue
             missing = data_holder.data.filter(pl.col(col) == "")
             if not missing.is_empty():
                 self._log_fail(
                     f"{len(missing)} missing value(s) in mandatory column {col}",
                     row_numbers=list(missing["row_number"]),
+                    column=col,
                 )
 
 
@@ -62,6 +63,7 @@ class ValidateValuesInMandatoryNatColumns(Validator):
                     f"Missing mandatory national column: {col}. "
                     f"Maybe it's not a national station?",
                     level=adm_logger.WARNING,
+                    column=col,
                 )
                 continue
             data_holder.data[col].apply(lambda x, col=col: self.check(x, col))
@@ -69,8 +71,11 @@ class ValidateValuesInMandatoryNatColumns(Validator):
     @staticmethod
     def check(x, col):
         if not x:
-            adm_logger.log_validation_failed(
-                f"Missing value for mandatory column (national): {col}"
+            adm_logger.log_validation(
+                validation_success=False,
+                level=adm_logger.WARNING,
+                msg=f"Missing value for mandatory column (national): {col}",
+                column=col,
             )
 
 
@@ -88,7 +93,9 @@ class ValidateValuesInMandatoryRegColumns(Validator):
         for col in data_holder.mandatory_reg_columns:
             if col not in data_holder.data.columns:
                 self._log_fail(
-                    f"Missing mandatory reg column: {col}.", level=adm_logger.WARNING
+                    f"Missing mandatory reg column: {col}.",
+                    level=adm_logger.WARNING,
+                    column=col,
                 )
                 continue
             data_holder.data[col].apply(lambda x, col=col: self.check(x, col))
@@ -96,8 +103,11 @@ class ValidateValuesInMandatoryRegColumns(Validator):
     @staticmethod
     def check(x, col):
         if not x:
-            adm_logger.log_validation_failed(
-                f"Missing value for mandatory column (regional): {col}"
+            adm_logger.log_validation(
+                validation_success=False,
+                level=adm_logger.WARNING,
+                msg=f"Missing value for mandatory column (regional): {col}",
+                column=col,
             )
 
 
@@ -115,6 +125,7 @@ class ValidateMandatoryNatColumnsExists(Validator):
                     f"Missing mandatory national column: {col}. "
                     f"Maybe it's not a national station?",
                     level=adm_logger.WARNING,
+                    column=col,
                 )
                 continue
 
@@ -130,6 +141,8 @@ class ValidateMandatoryRegColumnsExists(Validator):
         for col in data_holder.mandatory_reg_columns:
             if col not in data_holder.data.columns:
                 self._log_fail(
-                    f"Missing mandatory regional column: {col}.", level=adm_logger.WARNING
+                    f"Missing mandatory regional column: {col}.",
+                    level=adm_logger.WARNING,
+                    column=col,
                 )
                 continue

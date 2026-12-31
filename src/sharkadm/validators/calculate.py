@@ -20,6 +20,7 @@ class ValidateCalculatedValueDiffersToMuchFromReportedValue(Validator):
                 f"Seems like no calculator transformer "
                 f"has been applied",
                 level=adm_logger.ERROR,
+                column=mandatory_column,
             )
             return
         filt = pl.col("calc_by_dc") != ""
@@ -47,4 +48,5 @@ class ValidateCalculatedValueDiffersToMuchFromReportedValue(Validator):
                 f"{size_class}.",
                 level=adm_logger.WARNING,
                 item=percent,
+                columns=["value", "reported_value"],
             )

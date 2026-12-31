@@ -20,6 +20,13 @@ class ValidateSpeed(Validator):
     _visit_key_column = "visit_key"
     _row_number_column = "row_number"
 
+    _validation_columns = (
+        _ship_column,
+        _latitude_column,
+        _longitude_column,
+        _datetime_column,
+    )
+
     MAX_SPEED = 55.56  # 30 kn in km/h
 
     @staticmethod

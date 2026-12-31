@@ -22,6 +22,7 @@ class ValidateScientificNameIsTranslated(Validator):
             self._log_fail(
                 f"Could not validate scientific_name. Missing column {self.to_col}",
                 level=adm_logger.WARNING,
+                column=self.to_col,
             )
             return
         for (fr, to), df in data_holder.data.filter(
@@ -30,6 +31,7 @@ class ValidateScientificNameIsTranslated(Validator):
             adm_logger.log_validation(
                 f"Scientific name translated: {fr} -> {to} ({len(df)} places)",
                 level=adm_logger.INFO,
+                columns=[self.from_col, self.to_col],
             )
 
 
@@ -55,6 +57,7 @@ class ValidateAphiaIdDiffersFromBvolAphiaId(Validator):
             self._log_fail(
                 f"Could not validate aphia_id. Missing column(s) {', '.join(missing)}",
                 level=adm_logger.WARNING,
+                columns=missing,
             )
             return
         for (fr, to), df in data_holder.data.filter(
@@ -64,6 +67,7 @@ class ValidateAphiaIdDiffersFromBvolAphiaId(Validator):
                 f"AphiaId differs: {fr} ({self.from_col}) -> "
                 f"{to} ({self.to_col}) ({len(df)} places)",
                 level=adm_logger.INFO,
+                columns=[self.from_col, self.to_col],
             )
 
 
@@ -101,6 +105,7 @@ class ValidateScientificNameAndSizeClassDiffersFromBvol(Validator):
                 f"Could not validate scientific and size_class. Missing column(s) "
                 f"{', '.join(missing)}",
                 level=adm_logger.WARNING,
+                columns=missing,
             )
             return
 
@@ -122,6 +127,12 @@ class ValidateScientificNameAndSizeClassDiffersFromBvol(Validator):
                 f"Scientific name and size class combination differs: {fr} (reported) -> "
                 f"{to} (bvol) ({len(df)} places)",
                 level=adm_logger.INFO,
+                columns=[
+                    self.from_name_col,
+                    self.from_size_class_col,
+                    self.to_name_col,
+                    self.to_size_class_col,
+                ],
             )
 
 
@@ -137,4 +148,6 @@ class ValidateScientificNameIsPresent(Validator):
         df = data_holder.data.filter(pl.col(self.col_to_check).str.strip_chars() != "")
         if not len(df):
             return
-        self._log_fail(f"Missing {self.col_to_check} ({len(df)} places)")
+        self._log_fail(
+            f"Missing {self.col_to_check} ({len(df)} places)", column=self.col_to_check
+        )

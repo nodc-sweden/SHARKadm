@@ -15,11 +15,14 @@ class ValidateOccurrenceId(Validator):
     def _validate(self, data_holder: DataHolderProtocol) -> None:
         if self.col_to_check not in data_holder.data:
             self._log_fail(
-                f"Could not validate occurrence id. Missing column: {self.col_to_check}"
+                f"Could not validate occurrence id. Missing column: {self.col_to_check}",
+                column=self.col_to_check,
             )
             return
         missing_boolean = data_holder.data[self.col_to_check].str.strip() == ""
         df = data_holder.data.loc[missing_boolean, :]
         if df.empty:
             return
-        self._log_fail(f"Missing {self.col_to_check} ({len(df)} places)")
+        self._log_fail(
+            f"Missing {self.col_to_check} ({len(df)} places)", column=self.col_to_check
+        )

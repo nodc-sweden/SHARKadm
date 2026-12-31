@@ -4,6 +4,7 @@ from sharkadm.validators.base import DataHolderProtocol, Validator
 
 
 class ValidateWaves(Validator):
+    _validation_columns = ("wave_observation_code",)
     _display_name = "Wave observation code"
 
     @staticmethod
@@ -20,11 +21,7 @@ class ValidateWaves(Validator):
                 "Could not validate the wave observation code, column is missing.",
             )
             return
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         valid_values = [str(i) for i in range(0, 10)]

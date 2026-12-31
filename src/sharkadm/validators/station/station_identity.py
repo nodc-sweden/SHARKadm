@@ -32,6 +32,7 @@ class ValidateStationIdentity(Validator):
         self._station_name_key = station_name_key
         self._latitude_key = latitude_key
         self._longitude_key = longitude_key
+        self._validation_columns = (station_name_key, latitude_key, longitude_key)
         self._stations = stations
 
     @staticmethod
@@ -62,6 +63,7 @@ class ValidateStationIdentity(Validator):
                 lon_str = f"{lon_orig:.2f}" if lon_orig else ""
                 self._log_fail(
                     msg=f"{name} at {lat_str} N {lon_str} E could not be transformed",
+                    columns=[self._latitude_key, self._longitude_key],
                 )
                 continue
 

@@ -8,6 +8,7 @@ class ValidateCoordinatesSweref99(Validator):
     _display_name = "Valid Sweref 99"
     _longitude_dm_column = "LONGI"
     _latitude_dm_column = "LATIT"
+    _validation_columns = (_latitude_dm_column, _longitude_dm_column)
     _min_longitude = -150000
     _max_longitude = 1400000
     _min_latitude = 5800000

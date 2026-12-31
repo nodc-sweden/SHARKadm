@@ -4,6 +4,7 @@ from sharkadm.validators.base import DataHolderProtocol, Validator
 
 
 class ValidateCloud(Validator):
+    _validation_columns = ("cloud_observation_code",)
     _display_name = "Cloud observation code"
 
     @staticmethod
@@ -20,11 +21,7 @@ class ValidateCloud(Validator):
                 "Could not validate the cloud observation code, column is missing.",
             )
             return
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         valid_values = [str(i) for i in range(0, 11)]

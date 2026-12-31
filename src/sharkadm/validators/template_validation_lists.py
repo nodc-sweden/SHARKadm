@@ -86,18 +86,18 @@ class ValidateListValues(Validator):
 
         if invalid_values:
             msg = self._format_error_message(invalid_values)
-            self._log_fail(msg)
+            self._log_fail(msg, column=self.col_to_check)
             data_holder.update_checked_validation_lists(self.col_to_check, False)
         elif (has_null_values or has_empty_values) and not self.allow_missing:
             msg = (
                 f"Missing values in column '{self.col_to_check}'. "
                 "Values should come from a validation list"
             )
-            self._log_fail(msg)
+            self._log_fail(msg, column=self.col_to_check)
             data_holder.update_checked_validation_lists(self.col_to_check, False)
         else:
             msg = f"All values in column '{self.col_to_check}' are valid."
-            self._log_success(msg)
+            self._log_success(msg, column=self.col_to_check)
             data_holder.update_checked_validation_lists(self.col_to_check, True)
         return OperatorInfo(msg=msg)
 
@@ -236,7 +236,9 @@ class ValidateAllValidationListColumns(Validator):
                 "Stopping workflow due to validation failures, no export will be made. "
                 + "\n".join(errors)
             )
-            self._log_fail(msg)
+            self._log_fail(
+                msg, columns=failed_cols + unchecked_cols + unexpected_checked_cols
+            )
             return OperatorInfo(
                 msg=msg,
                 success=False,
@@ -244,5 +246,5 @@ class ValidateAllValidationListColumns(Validator):
             )
 
         msg = "All columns with validation lists have been validated."
-        self._log_success(msg)
+        self._log_success(msg, columns=sorted(validation_cols))
         return OperatorInfo(msg=msg)

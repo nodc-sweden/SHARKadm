@@ -1,5 +1,7 @@
 import logging
 
+import polars as pl
+
 from sharkadm.sharkadm_logger import adm_logger
 
 from .base import DataHolderProtocol, Validator
@@ -42,20 +44,28 @@ class AssertCombination(Validator):
         for col in self.columns:
             if col not in data_holder.data:
                 missing_cols.append(col)
-        if not all([col in data_holder.data for col in self.columns]):
+        if missing_cols:
             self._log_fail(
                 f"Could not check valid_combinations. "
                 f"Missing column(s) {missing_cols} in data",
                 level=adm_logger.DEBUG,
+                columns=missing_cols,
             )
             return
-        for vals, df in data_holder.data.groupby(self.columns):
+        data = data_holder.data
+        groups = (
+            data.group_by(self.columns)
+            if isinstance(data, pl.DataFrame)
+            else data.groupby(list(self.columns))
+        )
+        for vals, df in groups:
             inter = "-".join(vals)
             if inter in self._valid_combinations:
                 continue
             self._log_fail(
                 f"Invalid combination: {inter} ({len(df)} places)",
                 level=adm_logger.WARNING,
+                columns=list(self.columns),
             )
 
 

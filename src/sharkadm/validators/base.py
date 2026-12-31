@@ -41,6 +41,8 @@ class Validator(ABC, Operator):
     invalid_data_structures: tuple[str, ...] = ()
 
     _display_name = None
+    # Defaults for a whole check. A more specific column or columns wins per message.
+    _validation_columns: tuple[str, ...] = ()
 
     operation_type = OperatorType.VALIDATOR
 
@@ -91,24 +93,38 @@ class Validator(ABC, Operator):
     def _validate(self, data_holder: PolarsDataHolder) -> OperatorInfo | None: ...
 
     def _log_success(self, msg: str, level: str = adm_logger.INFO, **kwargs):
+        self._log_validation(msg, level, True, **kwargs)
+
+    def _log_fail(self, msg: str, level: str = adm_logger.WARNING, **kwargs):
+        self._log_validation(msg, level, False, **kwargs)
+
+    def _log_validation(self, msg: str, level: str, success: bool, **kwargs):
+        if (
+            self._validation_columns
+            and "column" not in kwargs
+            and "columns" not in kwargs
+        ):
+            kwargs["columns"] = list(self._validation_columns)
         adm_logger.log_validation(
             msg=msg,
             level=level,
             validator=self.get_display_name(),
-            validation_success=True,
+            validation_success=success,
             cls=self.__class__.__name__,
             **kwargs,
         )
 
-    def _log_fail(self, msg: str, level: str = adm_logger.WARNING, **kwargs):
-        adm_logger.log_validation(
-            msg=msg,
-            level=level,
-            validator=self.get_display_name(),
-            validation_success=False,
-            cls=self.__class__.__name__,
-            **kwargs,
-        )
+    def _has_visit_columns(self, data_holder: DataHolderProtocol) -> bool:
+        missing = [
+            col
+            for col in ("visit_date", "reported_station_name")
+            if col not in data_holder.data.columns
+        ]
+        if missing:
+            self._log_fail(
+                "Missing visit date or reported station name columns.", columns=missing
+            )
+        return not missing
 
     def _log_workflow(self, msg: str, **kwargs):
         adm_logger.log_workflow(msg, cls=self.__class__.__name__, **kwargs)

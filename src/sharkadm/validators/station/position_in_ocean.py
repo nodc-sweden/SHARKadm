@@ -21,6 +21,7 @@ class ValidatePositionInOcean(Validator):
         self._station_name_key = station_name_key
         self._latitude_key = latitude_key
         self._longitude_key = longitude_key
+        self._validation_columns = (latitude_key, longitude_key)
 
     @staticmethod
     def get_validator_description() -> str:

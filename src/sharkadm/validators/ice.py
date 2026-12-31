@@ -4,6 +4,7 @@ from sharkadm.validators.base import DataHolderProtocol, Validator
 
 
 class ValidateIceob(Validator):
+    _validation_columns = ("ice_observation_code",)
     _display_name = "Ice observation code"
 
     @staticmethod
@@ -20,11 +21,7 @@ class ValidateIceob(Validator):
                 "Could not validate the ice observation code, column is missing.",
             )
             return
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         valid_values = [

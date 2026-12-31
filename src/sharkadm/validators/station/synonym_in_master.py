@@ -15,6 +15,7 @@ class ValidateSynonymsInMaster(Validator):
     ):
         super().__init__(**kwargs)
         self._station_name_column = station_name_column
+        self._validation_columns = (station_name_column,)
         station_aliases = station_aliases or {}
         self._station_aliases = defaultdict(set)
         for station, aliases in station_aliases.items():

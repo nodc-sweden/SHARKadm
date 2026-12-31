@@ -33,13 +33,15 @@ class ValidateBvolSizeClass(Validator):
         if self.scientific_name_col not in data_holder.data.columns:
             adm_logger.log_validation(
                 f"Could not validate bvol size class. "
-                f"No column named {self.scientific_name_col}"
+                f"No column named {self.scientific_name_col}",
+                column=self.scientific_name_col,
             )
             return
         if self.size_class_col not in data_holder.data.columns:
             adm_logger.log_validation(
                 f"Could not validate bvol size class. "
-                f"No column named {self.size_class_col}"
+                f"No column named {self.size_class_col}",
+                column=self.size_class_col,
             )
             return
         self._add_joined_column(data_holder)
@@ -73,4 +75,5 @@ class ValidateBvolSizeClass(Validator):
             self._log_fail(
                 f"Invalid bvol size class {size_class} for {name} ({len(dd)} places)",
                 level=adm_logger.WARNING,
+                columns=[self.scientific_name_col, self.size_class_col],
             )

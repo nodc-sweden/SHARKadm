@@ -13,6 +13,7 @@ class ValidateNameInMaster(Validator):
     ):
         super().__init__(**kwargs)
         self._station_name_column = station_name_column
+        self._validation_columns = (station_name_column,)
         self._station_names = set(map(str.upper, station_names or set()))
 
     @staticmethod

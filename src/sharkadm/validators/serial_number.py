@@ -74,6 +74,7 @@ class ValidateSerialNumber(Validator):
                     f"Preceeded by '{row['_previous_serial_number']}' "
                     f"({row['_previous_datetime']})",
                     row_number=row["row_number"],
+                    columns=[self._serial_number_column, self._datetime_column],
                 )
 
         if not validated_data["formatted_visit_id"].all():
@@ -85,10 +86,12 @@ class ValidateSerialNumber(Validator):
                     f"Serial number '{row[self._serial_number_column]}' "
                     f"is not correctly formatted.",
                     row_number=row["row_number"],
+                    column=self._serial_number_column,
                 )
 
         if not error_found:
             self._log_success(
                 msg="All serial numbers are chronological and correctly formatted.",
                 level=adm_logger.INFO,
+                columns=[self._serial_number_column, self._datetime_column],
             )

@@ -4,6 +4,7 @@ from sharkadm.validators.base import DataHolderProtocol, Validator
 
 
 class ValidateWindir(Validator):
+    _validation_columns = ("wind_direction_code",)
     _display_name = "Wind direction"
 
     @staticmethod
@@ -21,11 +22,7 @@ class ValidateWindir(Validator):
             )
             return
 
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         valid_values = (
@@ -86,6 +83,7 @@ class ValidateWindir(Validator):
 
 
 class ValidateWinsp(Validator):
+    _validation_columns = ("wind_speed_ms",)
     _display_name = "Wind speed (m/s)"
     lower_limit = 0
     upper_limit = 40
@@ -104,11 +102,7 @@ class ValidateWinsp(Validator):
                 "Could not validate wind speed (m/s), column is missing.",
             )
             return
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         unique_rows = (

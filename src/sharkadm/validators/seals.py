@@ -23,7 +23,8 @@ class ValidateSealsHaveCountSum(Validator):
                 continue
             self._log_fail(
                 f"No # counted found for {statn} ({dtime}). Present "
-                f"parameters are: {', '.join(df['parameter'])}"
+                f"parameters are: {', '.join(df['parameter'])}",
+                column="parameter",
             )
 
 
@@ -39,6 +40,7 @@ class ValidateSumSeals(Validator):
                     f"No # counted found for {statn} ({dtime}). Present "
                     f"parameters are: {', '.join(df['parameter'])}",
                     level=adm_logger.DEBUG,
+                    column="parameter",
                 )
                 continue
             sum_seals = sum(
@@ -49,5 +51,6 @@ class ValidateSumSeals(Validator):
                 continue
             self._log_fail(
                 f"Incorrect sum of seals for {statn} ({dtime}). Present "
-                f"{nr_counted} ({sum_seals})"
+                f"{nr_counted} ({sum_seals})",
+                columns=["parameter", "value"],
             )

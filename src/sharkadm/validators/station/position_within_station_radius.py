@@ -20,6 +20,7 @@ class ValidatePositionWithinStationRadius(Validator):
         self._station_name_key = station_name_key
         self._latitude_key = latitude_key
         self._longitude_key = longitude_key
+        self._validation_columns = (station_name_key, latitude_key, longitude_key)
         self._stations = gp.GeoDataFrame(
             (
                 {

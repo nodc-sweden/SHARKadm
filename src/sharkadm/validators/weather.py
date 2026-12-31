@@ -4,6 +4,7 @@ from sharkadm.validators.base import DataHolderProtocol, Validator
 
 
 class ValidateWeath(Validator):
+    _validation_columns = ("weather_observation_code",)
     _display_name = "Weather observation code"
 
     @staticmethod
@@ -20,11 +21,7 @@ class ValidateWeath(Validator):
                 "Could not validate the weather observation code, column is missing.",
             )
             return
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         valid_values = [str(i) for i in range(0, 10)]
@@ -82,6 +79,7 @@ class ValidateWeath(Validator):
 
 
 class ValidateWeatherConsistency(Validator):
+    _validation_columns = ("weather_observation_code", "cloud_observation_code")
     _display_name = "Weather and cloud observation code consistency"
 
     @staticmethod
@@ -93,20 +91,17 @@ class ValidateWeatherConsistency(Validator):
             "Checking that the weather and cloud observation codes are consistent.",
         )
 
-        if not all(
-            col in data_holder.data.columns
-            for col in ["weather_observation_code", "cloud_observation_code"]
-        ):
+        missing = [
+            c for c in self._validation_columns if c not in data_holder.data.columns
+        ]
+        if missing:
             self._log_fail(
                 "Could not validate the weather and cloud observation code consistency, "
                 "missing required column(s).",
+                columns=missing,
             )
             return
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         unique_rows = (

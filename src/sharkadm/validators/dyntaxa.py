@@ -37,12 +37,14 @@ class ValidateScientificNameInDyntaxa(Validator):
                 "Could not check name in dyntaxa. "
                 "Package nodc-dyntaxa not found/installed!",
                 level=adm_logger.ERROR,
+                column=self.col_to_check,
             )
             return
         if self.col_to_check not in data_holder.data.columns:
             adm_logger.log_validation(
                 f"Could not check name in dyntaxa. Missing column {self.col_to_check}.",
                 level=adm_logger.ERROR,
+                column=self.col_to_check,
             )
             return
         dyntaxa_taxon = nodc_dyntaxa.get_dyntaxa_taxon_object(data_holder.config)
@@ -53,10 +55,13 @@ class ValidateScientificNameInDyntaxa(Validator):
         ).filter(pl.col("mapped") == "")
         for (name,), d in df.group_by(self.col_to_check):
             if not name:
-                adm_logger.log_validation("Empty scientific name")
+                adm_logger.log_validation(
+                    "Empty scientific name", column=self.col_to_check
+                )
             else:
                 adm_logger.log_validation(
                     f"{name} is not a valid scientific name "
                     f"for dyntaxa ({len(d)} places)",
                     level=adm_logger.WARNING,
+                    column=self.col_to_check,
                 )

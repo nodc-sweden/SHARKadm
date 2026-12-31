@@ -21,7 +21,9 @@ class MissingTime(Validator):
     def _validate(self, data_holder: DataHolderProtocol) -> None:
         for col in MissingTime.source_cols:
             if col not in data_holder.data.columns:
-                self._log_fail(f'Missing column "{col}"', level=adm_logger.ERROR)
+                self._log_fail(
+                    f'Missing column "{col}"', level=adm_logger.ERROR, column=col
+                )
                 continue
             df = data_holder.data[data_holder.data[col].str.strip() == ""]
             if df.empty:
@@ -33,6 +35,7 @@ class MissingTime(Validator):
                     f"Missing column {col} at {len(df)} rows",
                     level=adm_logger.ERROR,
                     row_numbers=df["row_number"].to_list(),
+                    column=col,
                 )
 
     @staticmethod
@@ -76,6 +79,7 @@ class ValidateDateAndTime(Validator):
                 self._log_fail(
                     self._get_log_string(msg, df),
                     row_numbers=df["row_number"].to_list(),
+                    column=time_col,
                 )
                 error = True
 
@@ -84,6 +88,7 @@ class ValidateDateAndTime(Validator):
                 self._log_fail(
                     self._get_log_string(msg, df),
                     row_numbers=df["row_number"].to_list(),
+                    column=date_col,
                 )
                 error = True
 
@@ -94,14 +99,20 @@ class ValidateDateAndTime(Validator):
                         f"Visit date and sample time before earliest valid value: "
                         f"{date_and_time} < {self._earliest_valid_datetime}"
                     )
-                    self._log_fail(self._get_log_string(msg, df))
+                    self._log_fail(
+                        self._get_log_string(msg, df), columns=[date_col, time_col]
+                    )
                     error = True
                 elif date_and_time > datetime.datetime.now():
                     msg = f"Visit date and sample time in future: {date_and_time}"
-                    self._log_fail(self._get_log_string(msg, df))
+                    self._log_fail(
+                        self._get_log_string(msg, df), columns=[date_col, time_col]
+                    )
                     error = True
         if not error:
-            self._log_success("All visit date and sample time valid.")
+            self._log_success(
+                "All visit date and sample time valid.", columns=[date_col, time_col]
+            )
         return info
 
     def _time_component(self, time_string: str) -> datetime.time | None:
@@ -124,6 +135,7 @@ class ValidateDateAndTime(Validator):
 
 
 class ValidateMissingDatetime(Validator):
+    _validation_columns = ("datetime",)
     _display_name = "Missing datetime column"
 
     @staticmethod

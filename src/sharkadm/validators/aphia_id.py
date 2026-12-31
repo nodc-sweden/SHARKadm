@@ -16,6 +16,7 @@ class _ValidateAphiaId(Validator):
             self._log_fail(
                 f"Could not validate aphia_id. Missing column {self.from_aphia_id_col}",
                 level=adm_logger.WARNING,
+                column=self.from_aphia_id_col,
             )
             return
 
@@ -23,11 +24,14 @@ class _ValidateAphiaId(Validator):
             self._log_fail(
                 f"Could not validate aphia_id. Missing column {self.to_aphia_id_col}",
                 level=adm_logger.WARNING,
+                column=self.to_aphia_id_col,
             )
             return
 
         if not any(data_holder.data[self.from_aphia_id_col]):
-            self._log_fail(f"No values in {self.from_aphia_id_col}")
+            self._log_fail(
+                f"No values in {self.from_aphia_id_col}", column=self.from_aphia_id_col
+            )
             return
 
         for (reported, translated), df in data_holder.data.groupby(
@@ -40,6 +44,7 @@ class _ValidateAphiaId(Validator):
                     f"Missing {self.from_aphia_id_col} for {self.to_aphia_id_col}: "
                     f"{translated} ({len(df)} places)",
                     level=adm_logger.INFO,
+                    column=self.from_aphia_id_col,
                 )
                 continue
             if not translated:
@@ -47,6 +52,7 @@ class _ValidateAphiaId(Validator):
                     f"Missing {self.to_aphia_id_col} for {self.from_aphia_id_col}: "
                     f"{reported}({len(df)} places)",
                     level=adm_logger.INFO,
+                    column=self.to_aphia_id_col,
                 )
                 continue
             self._log_fail(
@@ -54,6 +60,7 @@ class _ValidateAphiaId(Validator):
                 f'"{reported}" ({self.from_aphia_id_col}) <-> '
                 f'"{translated}" ({self.to_aphia_id_col}) ({len(df)} places)',
                 level=adm_logger.INFO,
+                columns=[self.from_aphia_id_col, self.to_aphia_id_col],
             )
 
 

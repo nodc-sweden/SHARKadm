@@ -18,17 +18,16 @@ class ValidateCoordinatesDm(Validator):
         super().__init__(**kwargs)
         self._latitude_dm_column = latitude_dm_column
         self._longitude_dm_column = longitude_dm_column
+        self._validation_columns = (latitude_dm_column, longitude_dm_column)
 
     @staticmethod
     def get_validator_description() -> str:
         return "Checks if station coordinates are valid DM coordinates."
 
     def _validate(self, data_holder: DataHolderProtocol) -> None:
-        if (
-            self._latitude_dm_column not in data_holder.data
-            or self._longitude_dm_column not in data_holder.data
-        ):
-            self._log_fail("No coordinates found in dataset.")
+        missing = [col for col in self._validation_columns if col not in data_holder.data]
+        if missing:
+            self._log_fail("No coordinates found in dataset.", columns=missing)
             return
 
         for (latitude, longitude), data in data_holder.data.group_by(

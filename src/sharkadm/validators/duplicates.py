@@ -46,4 +46,4 @@ class ValidateDuplicatedRows(Validator):
             d = df.to_dicts()[0]
             info = "; ".join([val for key, val in d.items() if key in log_cols])
             msg = f"Duplicates in rows [{rows_str}]: {info}"
-            self._log_fail(msg, row_numbers=rows)
+            self._log_fail(msg, row_numbers=rows, columns=columns)

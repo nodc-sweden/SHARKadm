@@ -4,6 +4,7 @@ from .base import DataHolderProtocol, Validator
 
 
 class ValidateYearNrDigits(Validator):
+    _validation_columns = ("visit_year",)
     _display_name = "Formatting of years"
 
     @staticmethod

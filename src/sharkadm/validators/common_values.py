@@ -75,9 +75,11 @@ class ValidateCommonValuesByVisit(Validator):
             else:
                 missing_columns.append(c)
         if not existing_cols or not existing_visit_cols:
+            if not existing_visit_cols:
+                missing_columns.extend(self.visit_columns)
             self._log_fail(
                 "Not enough metadata columns to check for unique values.",
-                validator=self.get_display_name(),
+                columns=missing_columns,
                 level=adm_logger.WARNING,
             )
             return
@@ -98,6 +100,7 @@ class ValidateCommonValuesByVisit(Validator):
             self._log_success(
                 msg="All columns have one unique value per visit. ",
                 level=adm_logger.INFO,
+                columns=existing_cols,
             )
             return
         violations = df.select(existing_visit_cols + violating_cols).filter(

@@ -4,6 +4,7 @@ from sharkadm.validators.base import DataHolderProtocol, Validator
 
 
 class ValidateAirpres(Validator):
+    _validation_columns = ("air_pressure_hpa",)
     _display_name = "Air pressure (hPa)"
     lower_limit = 900
     upper_limit = 1100
@@ -26,11 +27,7 @@ class ValidateAirpres(Validator):
                 "Could not validate air pressure (hPa), column is missing.",
             )
             return
-        if (
-            "visit_date" not in data_holder.data.columns
-            or "reported_station_name" not in data_holder.data.columns
-        ):
-            self._log_fail("Missing visit date or reported station name columns.")
+        if not self._has_visit_columns(data_holder):
             return
 
         unique_rows = (

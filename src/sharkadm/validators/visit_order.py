@@ -21,9 +21,13 @@ class ValidateVisitOrder(Validator):
             .filter(pl.col("time_delta") < 0)
         )
         if non_chronological_visits.is_empty():
-            self._log_success("Data order is chronological.")
+            self._log_success(
+                "Data order is chronological.",
+                columns=[self._visit_id, self._datetime_column],
+            )
         else:
             self._log_fail(
                 "Data rows out of order",
                 row_numbers=list(non_chronological_visits["row_number"]),
+                columns=[self._visit_id, self._datetime_column],
             )

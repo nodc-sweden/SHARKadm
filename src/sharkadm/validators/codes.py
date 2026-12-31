@@ -33,7 +33,9 @@ class _ValidateCodes(Validator):
         self._translate_codes = get_translate_codes_object(data_holder.config)
         for col in self.columns:
             if col not in data_holder.data.columns:
-                self._log_fail(f"No column named {col} in data", level=adm_logger.DEBUG)
+                self._log_fail(
+                    f"No column named {col} in data", level=adm_logger.DEBUG, column=col
+                )
                 continue
             for (code,), df in data_holder.data.group_by(col):
                 self._validate_code_and_log(
@@ -51,6 +53,7 @@ class _ValidateCodes(Validator):
                 f"Missing code for {source_col}.",
                 row_numbers=list(df["row_number"]),
                 level=adm_logger.WARNING,
+                column=source_col,
             )
             return
         if code.upper() != code:
@@ -59,6 +62,7 @@ class _ValidateCodes(Validator):
                 f"{code} ({source_col})",
                 row_numbers=list(df["row_number"]),
                 level=adm_logger.DEBUG,
+                column=source_col,
             )
             code = code.upper()
         if "," in code:
@@ -76,6 +80,7 @@ class _ValidateCodes(Validator):
         self._log_fail(
             f"Invalid value {code} in column {source_col} ({len(df)} rows)",
             row_numbers=list(df["row_number"]),
+            column=source_col,
         )
 
 
@@ -113,7 +118,9 @@ class ValidateSflag(Validator):
     def _validate(self, data_holder: PolarsDataHolder) -> None:
         if self.col_to_check not in data_holder.data.columns:
             self._log_fail(
-                f"No column named {self.col_to_check} in data", level=adm_logger.DEBUG
+                f"No column named {self.col_to_check} in data",
+                level=adm_logger.DEBUG,
+                column=self.col_to_check,
             )
             return
         self._valid_codes = get_valid_species_flag_codes()
@@ -147,4 +154,5 @@ class ValidateSflag(Validator):
         self._log_fail(
             f"Invalid code {code} in column {source_col} ({len(df)} rows)",
             row_numbers=list(df["row_number"]),
+            column=source_col,
         )
